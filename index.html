@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Blooket Join</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:white;color:black;font-family:Ubuntu,Arial,sans-serif;color-scheme:light} [hidden]{display:none!important}
+body{overscroll-behavior:none} main,form{height:100dvh;width:100%;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}form{gap:16px}input,button{font:700 1.6rem Ubuntu,Arial,sans-serif;border:2px solid black;border-radius:12px;padding:16px;text-align:center;width:min(90%,360px)}button{background:black;color:white;cursor:pointer}#qr{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}#qr svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}#site{font-weight:500;line-height:1.1;font-size:clamp(24px,8.5vw,80px);white-space:nowrap}#pin{font-weight:700;line-height:1;font-size:clamp(36px,17vw,160px);white-space:nowrap} @media(orientation:landscape) and (max-height:600px){#site{font-size:5vh}#pin{font-size:10vh}}
+</style>
+</head>
+<body>
+<form id="entry"><input id="game" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="12" placeholder="Game PIN" aria-label="Game PIN" required autocomplete="off"><button type="submit">Go</button></form>
+<main id="display" hidden><div id="qr" role="img" aria-label="Blooket join QR code"></div><div id="site">play.blooket.com</div><div id="pin"></div></main>
+<script>
+const entry=document.getElementById('entry'),game=document.getElementById('game'),display=document.getElementById('display'),qr=document.getElementById('qr'),pin=document.getElementById('pin');
+let lock;
+async function keepAwake(){try{if('wakeLock' in navigator && !document.hidden && !display.hidden)lock=await navigator.wakeLock.request('screen')}catch{}}
+function fitPin(){pin.style.fontSize='';const available=display.clientWidth-24;if(pin.scrollWidth>available)pin.style.fontSize=(parseFloat(getComputedStyle(pin).fontSize)*available/pin.scrollWidth)+'px'}
+entry.addEventListener('submit',e=>{e.preventDefault();const value=game.value.trim();if(!/^\d+$/.test(value))return;const code=qrcode(0,'M');code.addData('https://play.blooket.com/play?id='+value);code.make();qr.innerHTML=code.createSvgTag({cellSize:4,margin:16,scalable:true});pin.textContent=value;entry.hidden=true;display.hidden=false;game.blur();fitPin();try{const p=document.documentElement.requestFullscreen?.();p?.catch(()=>{})}catch{}keepAwake()});
+window.addEventListener('resize',()=>{if(!display.hidden)fitPin()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+</script>
+</body>
+</html>
